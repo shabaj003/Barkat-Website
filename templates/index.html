@@ -1,0 +1,397 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Home - Barkat Imperial Elegance{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content animate-fade-in">
+        <h1 class="hero-title animate-slide-in-up">Welcome to Barkat Imperial Elegance</h1>
+        <p class="hero-subtitle animate-slide-in-up" style="animation-delay: 0.2s;">Discover Premium Products & Exceptional Quality</p>
+        <a href="#products" class="btn btn-primary btn-lg animate-bounce" style="animation-delay: 0.4s;">
+            Start Shopping <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    <div class="hero-background">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="featured-categories">
+    <div class="container-fluid">
+        <h2 class="section-title animate-fade-in">Featured Categories</h2>
+        <div class="categories-grid" id="categoriesContainer">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter & Products Section -->
+<section class="products-section" id="products">
+    <div class="container-fluid">
+        <h2 class="section-title animate-fade-in">Our Products</h2>
+        
+        <div class="products-wrapper">
+            <!-- Filter Sidebar -->
+            <aside class="filter-sidebar animate-slide-in-left">
+                <div class="filter-group">
+                    <h5 class="filter-title">
+                        <i class="fas fa-filter"></i> Filters
+                    </h5>
+                </div>
+                
+                <div class="filter-group">
+                    <h6>Price Range</h6>
+                    <div class="price-filter">
+                        <input type="range" id="minPrice" min="0" max="1000" value="0" class="price-slider">
+                        <input type="range" id="maxPrice" min="0" max="1000" value="1000" class="price-slider">
+                        <div class="price-display">
+                            ₹<span id="minPriceDisplay">0</span> - ₹<span id="maxPriceDisplay">1000</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h6>Category</h6>
+                    <div class="category-filter" id="categoryFilter">
+                        <label class="checkbox-item">
+                            <input type="radio" name="category" value="" checked> All Categories
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h6>Rating</h6>
+                    <div class="rating-filter">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="rating" value="5"> ★★★★★ 5 Stars
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="rating" value="4"> ★★★★ 4+ Stars
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="rating" value="3"> ★★★ 3+ Stars
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-secondary btn-block" id="clearFilters">Clear Filters</button>
+            </aside>
+            
+            <!-- Products Grid -->
+            <div class="products-container">
+                <div class="sort-bar">
+                    <label for="sortBy">Sort by:</label>
+                    <select id="sortBy" class="sort-select">
+                        <option value="-created_at">Newest</option>
+                        <option value="price">Price: Low to High</option>
+                        <option value="-price">Price: High to Low</option>
+                        <option value="-average_rating">Top Rated</option>
+                    </select>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials">
+    <div class="container-fluid">
+        <h2 class="section-title animate-fade-in">What Our Customers Say</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card animate-fade-in">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"Excellent quality and fast delivery. Highly recommended!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">A</div>
+                    <div>
+                        <p class="author-name">Ahmed Khan</p>
+                        <p class="author-role">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"Amazing products with exceptional customer service!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">F</div>
+                    <div>
+                        <p class="author-name">Fatima Ali</p>
+                        <p class="author-role">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card animate-fade-in" style="animation-delay: 0.4s;">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"Best shopping experience I've had. Will definitely shop again!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">M</div>
+                    <div>
+                        <p class="author-name">Mohammad Hasan</p>
+                        <p class="author-role">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let priceMinGlobal = 0;
+let priceMaxGlobal = 1000;
+
+function formatRupee(value) {
+    try {
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value));
+    } catch (e) {
+        return '₹' + Number(value).toFixed(2);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadPriceRange();
+    loadCategories();
+    setupEventListeners();
+});
+
+function loadPriceRange() {
+    return fetch('/api/products/price-range/')
+        .then(res => res.json())
+        .then(data => {
+            priceMinGlobal = Math.floor(data.min_price || 0);
+            priceMaxGlobal = Math.ceil(data.max_price || 1000);
+
+            const minInput = document.getElementById('minPrice');
+            const maxInput = document.getElementById('maxPrice');
+            minInput.min = priceMinGlobal;
+            minInput.max = priceMaxGlobal;
+            maxInput.min = priceMinGlobal;
+            maxInput.max = priceMaxGlobal;
+
+            minInput.value = priceMinGlobal;
+            maxInput.value = priceMaxGlobal;
+
+            document.getElementById('minPriceDisplay').textContent = formatRupee(minInput.value);
+            document.getElementById('maxPriceDisplay').textContent = formatRupee(maxInput.value);
+
+            // Load products after initializing price range
+            loadProducts();
+        })
+        .catch(() => {
+            // fallback to defaults
+            document.getElementById('minPriceDisplay').textContent = formatRupee(priceMinGlobal);
+            document.getElementById('maxPriceDisplay').textContent = formatRupee(priceMaxGlobal);
+            loadProducts();
+        });
+}
+
+function loadCategories() {
+    fetch('/api/products/categories/')
+        .then(response => response.json())
+        .then(data => {
+            const categoryFilter = document.getElementById('categoryFilter');
+            categoryFilter.innerHTML = '<label class="checkbox-item"><input type="radio" name="category" value="" checked> All Categories</label>';
+            
+            data.categories.forEach(category => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-item';
+                label.innerHTML = `
+                    <input type="radio" name="category" value="${category.slug}">
+                    ${category.name} (${category.product_count})
+                `;
+                categoryFilter.appendChild(label);
+            });
+        });
+}
+
+function loadProducts(page = 1) {
+    const minPrice = document.getElementById('minPrice').value;
+    const maxPrice = document.getElementById('maxPrice').value;
+    const category = document.querySelector('input[name="category"]:checked').value;
+    const sortBy = document.getElementById('sortBy').value;
+    
+    const params = new URLSearchParams({
+        min_price: minPrice,
+        max_price: maxPrice,
+        category: category,
+        sort: sortBy,
+        page: page
+    });
+    
+    fetch(`/api/products/?${params}`)
+        .then(response => response.json())
+        .then(data => {
+            displayProducts(data.products);
+            displayPagination(data.total_pages, page);
+        });
+}
+
+function displayProducts(products) {
+    const grid = document.getElementById('productsGrid');
+    
+    if (products.length === 0) {
+        grid.innerHTML = '<p class="text-center">No products found.</p>';
+        return;
+    }
+    
+    grid.innerHTML = products.map((product, index) => `
+        <div class="product-card animate-fade-in" style="animation-delay: ${index * 0.05}s;">
+            <div class="product-image-wrapper" style="position:relative;">
+                <img src="${product.image || '/static/images/placeholder.jpg'}" alt="${product.name}" class="product-image">
+                ${product.discount > 0 ? `<div class="discount-badge">${product.discount}% OFF</div>` : ''}
+                ${!product.in_stock ? `<div class="stock-badge" style="position:absolute;top:8px;left:8px;background:#ff4d4f;color:#fff;padding:4px 8px;border-radius:6px;font-weight:700;">Out of Stock</div>` : ''}
+                <div class="product-overlay">
+                    <a href="/api/products/${product.slug}/" class="btn btn-sm btn-white">View Details</a>
+                </div>
+            </div>
+            <div class="product-info">
+                <h5 class="product-name">${product.name}</h5>
+                <div class="product-rating">
+                    <span class="stars">${'★'.repeat(Math.round(product.rating))}${'☆'.repeat(5 - Math.round(product.rating))}</span>
+                    <span class="review-count">(${product.reviews_count})</span>
+                </div>
+                <div class="product-price">
+                    <span class="price">${formatRupee(product.price)}</span>
+                    ${product.original_price ? `<span class="original-price">${formatRupee(product.original_price)}</span>` : ''}
+                </div>
+                ${product.in_stock ? `
+                    <button class="btn btn-primary btn-sm add-to-cart" data-product-id="${product.id}">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                ` : `
+                    <button class="btn btn-secondary btn-sm" disabled style="opacity:0.6;cursor:not-allowed;">
+                        Out of Stock
+                    </button>
+                `}
+            </div>
+        </div>
+    `).join('');
+    
+    attachAddToCartListeners();
+}
+
+function displayPagination(totalPages, currentPage) {
+    const pagination = document.getElementById('pagination');
+    
+    let html = '';
+    for (let i = 1; i <= totalPages; i++) {
+        html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="loadProducts(${i})">${i}</button>`;
+    }
+    
+    pagination.innerHTML = html;
+}
+
+function setupEventListeners() {
+    document.getElementById('minPrice').addEventListener('input', function() {
+        document.getElementById('minPriceDisplay').textContent = formatRupee(this.value);
+        loadProducts();
+    });
+    
+    document.getElementById('maxPrice').addEventListener('input', function() {
+        document.getElementById('maxPriceDisplay').textContent = formatRupee(this.value);
+        loadProducts();
+    });
+    
+    document.getElementById('sortBy').addEventListener('change', function() {
+        loadProducts();
+    });
+    
+    document.querySelectorAll('input[name="category"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            loadProducts();
+        });
+    });
+    
+    document.getElementById('clearFilters').addEventListener('click', function() {
+        document.getElementById('minPrice').value = priceMinGlobal;
+        document.getElementById('maxPrice').value = priceMaxGlobal;
+        document.getElementById('minPriceDisplay').textContent = formatRupee(priceMinGlobal);
+        document.getElementById('maxPriceDisplay').textContent = formatRupee(priceMaxGlobal);
+        document.querySelector('input[name="category"][value=""]').checked = true;
+        document.getElementById('sortBy').value = '-created_at';
+        loadProducts();
+    });
+}
+
+function attachAddToCartListeners() {
+    document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            addToCart(productId, 1);
+        });
+    });
+}
+
+function addToCart(productId, quantity) {
+    fetch('/api/cart/add/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: quantity
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateCartCount(data.cart_total);
+            showNotification('Product added to cart!', 'success');
+        }
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function updateCartCount(count) {
+    document.querySelector('.cart-count').textContent = count;
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} animate-slide-down`;
+    notification.textContent = message;
+    document.body.insertBefore(notification, document.body.firstChild);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

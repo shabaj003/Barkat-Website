@@ -1,0 +1,470 @@
+/* Complete Theme CSS - Light and Dark Mode Support */
+
+/* ============================================
+   ROOT VARIABLES FOR THEMES
+   ============================================ */
+
+:root {
+    /* Light Mode (Default) */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #f0f0f0;
+    --text-primary: #1a1a1a;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    --border-color: #e0e0e0;
+    --card-bg: #ffffff;
+    --navbar-bg: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    --footer-bg: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+    --footer-text: #ffffff;
+    --input-bg: #ffffff;
+    --input-text: #1a1a1a;
+    --input-border: #e0e0e0;
+    --input-focus-border: #d4af37;
+    --button-hover-bg: rgba(212, 175, 55, 0.1);
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --shadow-color-lg: rgba(0, 0, 0, 0.15);
+    --link-color: #1a1a1a;
+    --link-hover-color: #d4af37;
+    --placeholder-color: #999999;
+}
+
+/* Dark Mode Variables */
+body.dark-mode {
+    --bg-primary: #0f0f0f;
+    --bg-secondary: #1a1a1a;
+    --bg-tertiary: #252525;
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --text-tertiary: #808080;
+    --border-color: #333333;
+    --card-bg: #1a1a1a;
+    --navbar-bg: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    --footer-bg: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    --footer-text: #e0e0e0;
+    --input-bg: #2d2d2d;
+    --input-text: #e0e0e0;
+    --input-border: #444444;
+    --input-focus-border: #d4af37;
+    --button-hover-bg: rgba(212, 175, 55, 0.2);
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --shadow-color-lg: rgba(0, 0, 0, 0.5);
+    --link-color: #e0e0e0;
+    --link-hover-color: #d4af37;
+    --placeholder-color: #666666;
+}
+
+/* ============================================
+   THEME-AWARE ELEMENTS
+   ============================================ */
+
+/* Body & Background */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Text Elements */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+    transition: color 0.3s ease;
+}
+
+p, span, a {
+    color: var(--text-primary);
+    transition: color 0.3s ease;
+}
+
+/* Links */
+a {
+    color: var(--link-color);
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: var(--link-hover-color);
+}
+
+/* Navigation Bar */
+.navbar-main {
+    background: var(--navbar-bg);
+    box-shadow: 0 4px 6px var(--shadow-color);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.navbar-main .nav-link {
+    color: var(--text-secondary);
+    transition: color 0.3s ease;
+}
+
+.navbar-main .nav-link:hover {
+    color: var(--link-hover-color);
+}
+
+.navbar-main .search-input {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-color: var(--input-border);
+    transition: all 0.3s ease;
+}
+
+.navbar-main .search-input::placeholder {
+    color: var(--placeholder-color);
+}
+
+.navbar-main .search-input:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+/* Cards & Product Cards */
+.card,
+.product-card {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+    box-shadow: 0 4px 6px var(--shadow-color);
+    transition: all 0.3s ease;
+}
+
+.card:hover,
+.product-card:hover {
+    box-shadow: 0 8px 16px var(--shadow-color-lg);
+}
+
+/* Buttons */
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn-secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--button-hover-bg);
+    color: var(--text-primary);
+}
+
+/* Forms & Inputs */
+input,
+textarea,
+select {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-color: var(--input-border);
+    transition: all 0.3s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--placeholder-color);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--input-focus-border);
+    background-color: var(--input-bg);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+.dropdown-item {
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+.dropdown-item:hover {
+    background-color: var(--button-hover-bg);
+    color: var(--link-hover-color);
+}
+
+/* Tables */
+table,
+.table {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+table thead,
+.table thead {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+table tbody tr,
+.table tbody tr {
+    border-color: var(--border-color);
+}
+
+table tbody tr:nth-child(odd),
+.table tbody tr:nth-child(odd) {
+    background-color: var(--bg-secondary);
+}
+
+table tbody tr:hover,
+.table tbody tr:hover {
+    background-color: var(--bg-tertiary);
+}
+
+/* Section Title & Decorations */
+.section-title {
+    color: var(--text-primary);
+}
+
+.section-title::after {
+    background-color: #d4af37;
+}
+
+/* Filter Sidebar */
+.filter-sidebar {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+.filter-group {
+    border-color: var(--border-color);
+}
+
+.filter-title {
+    color: var(--text-primary);
+}
+
+.price-display {
+    color: #d4af37;
+}
+
+.checkbox-item {
+    color: var(--text-primary);
+}
+
+/* Footer */
+.footer {
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    border-top: 1px solid var(--border-color);
+}
+
+.footer-section h5 {
+    color: #d4af37;
+}
+
+.footer-section a {
+    color: var(--footer-text);
+    opacity: 0.8;
+}
+
+.footer-section a:hover {
+    color: #d4af37;
+    opacity: 1;
+}
+
+/* Main Content */
+.main-content {
+    background-color: var(--bg-primary);
+    transition: background-color 0.3s ease;
+}
+
+/* Alerts */
+.alert {
+    transition: all 0.3s ease;
+}
+
+.alert-success {
+    background-color: rgba(212, 211, 0, 0.15);
+    color: var(--text-primary);
+    border-color: rgba(212, 211, 0, 0.3);
+}
+
+body.dark-mode .alert-success {
+    background-color: rgba(212, 211, 0, 0.2);
+}
+
+.alert-error,
+.alert-danger {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: var(--text-primary);
+    border-color: rgba(220, 53, 69, 0.3);
+}
+
+body.dark-mode .alert-error,
+body.dark-mode .alert-danger {
+    background-color: rgba(220, 53, 69, 0.2);
+}
+
+.alert-info {
+    background-color: rgba(23, 162, 184, 0.15);
+    color: var(--text-primary);
+    border-color: rgba(23, 162, 184, 0.3);
+}
+
+body.dark-mode .alert-info {
+    background-color: rgba(23, 162, 184, 0.2);
+}
+
+/* Loading & Spinners */
+.loading-spinner {
+    color: var(--text-primary);
+}
+
+/* Badges */
+.badge {
+    background-color: #d4af37;
+    color: #1a1a1a;
+}
+
+/* Hero Section */
+.hero {
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    color: var(--text-primary);
+}
+
+.hero-title {
+    color: var(--text-primary);
+}
+
+.hero-subtitle {
+    color: var(--text-secondary);
+}
+
+/* Dividers & Separators */
+hr,
+.divider {
+    border-color: var(--border-color);
+}
+
+/* Overlay & Modals */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.modal-header {
+    border-color: var(--border-color);
+    background-color: var(--bg-secondary);
+}
+
+.modal-footer {
+    border-color: var(--border-color);
+    background-color: var(--bg-secondary);
+}
+
+/* Progress Bars */
+.progress {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+.progress-bar {
+    background-color: #d4af37;
+}
+
+/* List Groups */
+.list-group {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+.list-group-item {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.list-group-item:hover {
+    background-color: var(--bg-secondary);
+}
+
+.list-group-item.active {
+    background-color: #d4af37;
+    color: #1a1a1a;
+    border-color: #d4af37;
+}
+
+/* Pagination */
+.pagination {
+    background-color: var(--bg-secondary);
+}
+
+.page-link {
+    color: var(--link-color);
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+.page-link:hover {
+    color: var(--link-hover-color);
+    background-color: var(--bg-secondary);
+}
+
+.page-item.active .page-link {
+    background-color: #d4af37;
+    color: #1a1a1a;
+    border-color: #d4af37;
+}
+
+/* Code Blocks */
+code,
+pre {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+.breadcrumb-item.active {
+    color: var(--text-secondary);
+}
+
+.breadcrumb-item a {
+    color: var(--link-color);
+}
+
+.breadcrumb-item a:hover {
+    color: var(--link-hover-color);
+}
+
+/* Animation for Theme Transition */
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Smooth transitions */
+.theme-transition {
+    animation: themeTransition 0.3s ease;
+}
+
+@keyframes themeTransition {
+    from {
+        opacity: 0.95;
+    }
+    to {
+        opacity: 1;
+    }
+}

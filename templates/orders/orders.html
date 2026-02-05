@@ -1,0 +1,432 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Orders - Barkat Imperial Elegance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-container {
+        max-width: 1200px;
+        margin: 3rem auto;
+        padding: 2rem;
+    }
+
+    .orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .filter-controls {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        padding: 0.75rem 1rem;
+        background: var(--input-bg);
+        color: var(--input-text);
+        border: 1px solid var(--input-border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+        border-color: #d4af37;
+        outline: none;
+    }
+
+    .orders-empty {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 4px 6px var(--shadow-color);
+    }
+
+    .orders-empty i {
+        font-size: 3rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+    }
+
+    .orders-list {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .order-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px var(--shadow-color);
+        transition: all 0.3s ease;
+        border-left: 5px solid #d4af37;
+    }
+
+    .order-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px var(--shadow-color-lg);
+    }
+
+    .order-card.cancelled {
+        border-left-color: #dc3545;
+    }
+
+    .order-card.pending {
+        border-left-color: #ffc107;
+    }
+
+    .order-card.processing {
+        border-left-color: #17a2b8;
+    }
+
+    .order-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .order-title-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .order-id {
+        font-weight: 700;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+    }
+
+    .order-date {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .order-status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .status-completed {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+    }
+
+    .status-processing {
+        background: rgba(23, 162, 184, 0.2);
+        color: #17a2b8;
+    }
+
+    .status-pending {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+    }
+
+    .status-cancelled {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+    }
+
+    .order-body {
+        padding: 1.5rem;
+    }
+
+    .order-items {
+        margin-bottom: 1.5rem;
+    }
+
+    .order-item {
+        display: grid;
+        grid-template-columns: 80px 1fr auto;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .order-item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        background: var(--bg-tertiary);
+    }
+
+    .order-item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .order-item-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .order-item-details {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .order-item-price {
+        font-weight: 600;
+        color: #d4af37;
+    }
+
+    .order-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .summary-item {
+        text-align: center;
+    }
+
+    .summary-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.3rem;
+    }
+
+    .summary-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .summary-value.price {
+        color: #d4af37;
+    }
+
+    .order-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        margin-top: 1rem;
+    }
+
+    .action-btn {
+        flex: 1;
+        padding: 0.75rem;
+        background: var(--button-hover-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .action-btn:hover {
+        background: #d4af37;
+        color: #1a1a1a;
+        border-color: #d4af37;
+    }
+
+    .action-btn-primary {
+        background: #d4af37;
+        color: #1a1a1a;
+        border-color: #d4af37;
+    }
+
+    .action-btn-primary:hover {
+        background: #c9a227;
+        border-color: #c9a227;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .orders-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .filter-controls {
+            width: 100%;
+        }
+
+        .order-header {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .order-item {
+            grid-template-columns: 60px 1fr;
+        }
+
+        .order-item-image {
+            width: 60px;
+            height: 60px;
+        }
+
+        .order-item-price {
+            grid-column: 1 / -1;
+            text-align: right;
+        }
+
+        .order-summary {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .order-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="orders-container">
+    <!-- Header -->
+    <div class="orders-header">
+        <div>
+            <h1>My Orders</h1>
+            <p class="text-secondary">Track and manage your orders</p>
+        </div>
+        <div class="filter-controls">
+            <select class="filter-select" id="statusFilter" onchange="filterOrders()">
+                <option value="">All Orders</option>
+                <option value="completed">Completed</option>
+                <option value="processing">Processing</option>
+                <option value="pending">Pending</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+            <input type="date" class="filter-select" id="dateFilter" onchange="filterOrders()">
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-list" id="ordersList">
+        <!-- Empty State -->
+        <div class="orders-empty">
+            <i class="fas fa-inbox"></i>
+            <h3>No orders found</h3>
+            <p class="text-secondary">Start shopping to see your orders here</p>
+            <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                <i class="fas fa-shopping-bag"></i> Continue Shopping
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Sample Order Structure (commented) -->
+<template id="orderTemplate">
+    <div class="order-card">
+        <div class="order-header">
+            <div class="order-title-section">
+                <div>
+                    <div class="order-id" data-order-id>Order #12345</div>
+                    <div class="order-date" data-order-date>December 28, 2024</div>
+                </div>
+            </div>
+            <span class="order-status-badge status-completed" data-status>Completed</span>
+        </div>
+        <div class="order-body">
+            <div class="order-items">
+                <div class="order-item">
+                    <img src="{% static 'images/placeholder.jpg' %}" alt="Product" class="order-item-image">
+                    <div class="order-item-info">
+                        <div class="order-item-name">Product Name</div>
+                        <div class="order-item-details">Qty: 1 × $99.99</div>
+                    </div>
+                    <div class="order-item-price">$99.99</div>
+                </div>
+            </div>
+            <div class="order-summary">
+                <div class="summary-item">
+                    <div class="summary-label">Subtotal</div>
+                    <div class="summary-value price">$99.99</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Shipping</div>
+                    <div class="summary-value price">$10.00</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Total</div>
+                    <div class="summary-value price">$109.99</div>
+                </div>
+            </div>
+            <div class="order-actions">
+                <button class="action-btn" onclick="viewOrderDetails(12345)">
+                    <i class="fas fa-eye"></i> View Details
+                </button>
+                <button class="action-btn" onclick="downloadInvoice(12345)">
+                    <i class="fas fa-download"></i> Invoice
+                </button>
+                <button class="action-btn" onclick="trackOrder(12345)">
+                    <i class="fas fa-map-marker-alt"></i> Track
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadOrders();
+});
+
+function loadOrders() {
+    // This will be connected to your orders API
+    const ordersList = document.getElementById('ordersList');
+    // Show empty state for now
+    ordersList.innerHTML = `
+        <div class="orders-empty">
+            <i class="fas fa-inbox"></i>
+            <h3>No orders found</h3>
+            <p class="text-secondary">Start shopping to see your orders here</p>
+            <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                <i class="fas fa-shopping-bag"></i> Continue Shopping
+            </a>
+        </div>
+    `;
+}
+
+function filterOrders() {
+    const status = document.getElementById('statusFilter').value;
+    const date = document.getElementById('dateFilter').value;
+    console.log('Filtering orders by status:', status, 'date:', date);
+    // Call API with filters
+    loadOrders();
+}
+
+function viewOrderDetails(orderId) {
+    console.log('Viewing order details:', orderId);
+    window.location.href = `/orders/${orderId}/`;
+}
+
+function downloadInvoice(orderId) {
+    console.log('Downloading invoice for order:', orderId);
+    // window.location.href = `/orders/${orderId}/invoice/`;
+}
+
+function trackOrder(orderId) {
+    console.log('Tracking order:', orderId);
+    // window.location.href = `/orders/${orderId}/track/`;
+}
+</script>
+{% endblock %}

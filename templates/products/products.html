@@ -1,0 +1,598 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Products - Barkat Imperial Elegance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .products-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    .products-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .products-main {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 2rem;
+    }
+
+    /* Sidebar Filter */
+    .sidebar {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px var(--shadow-color);
+        height: fit-content;
+        position: sticky;
+        top: 120px;
+    }
+
+    .filter-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .filter-group {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .filter-group:last-child {
+        border-bottom: none;
+    }
+
+    .filter-group label {
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--text-primary);
+    }
+
+    .filter-group input[type="checkbox"] {
+        margin-right: 0.5rem;
+        accent-color: #d4af37;
+        cursor: pointer;
+    }
+
+    .filter-group label:hover {
+        color: #d4af37;
+    }
+
+    .price-filter {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .price-input {
+        width: 100%;
+        padding: 0.5rem;
+        background: var(--input-bg);
+        color: var(--input-text);
+        border: 1px solid var(--input-border);
+        border-radius: 5px;
+    }
+
+    .price-input:focus {
+        border-color: #d4af37;
+        outline: none;
+    }
+
+    .clear-filters {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--button-hover-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+    .clear-filters:hover {
+        background: #d4af37;
+        color: #1a1a1a;
+        border-color: #d4af37;
+    }
+
+    /* Products Section */
+    .products-section {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .products-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 4px 6px var(--shadow-color);
+    }
+
+    .sort-options {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .sort-select {
+        padding: 0.75rem 1rem;
+        background: var(--input-bg);
+        color: var(--input-text);
+        border: 1px solid var(--input-border);
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .sort-select:focus {
+        border-color: #d4af37;
+        outline: none;
+    }
+
+    .view-options {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .view-btn {
+        padding: 0.6rem 0.8rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        cursor: pointer;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+    }
+
+    .view-btn.active {
+        background: #d4af37;
+        color: #1a1a1a;
+        border-color: #d4af37;
+    }
+
+    .view-btn:hover {
+        border-color: #d4af37;
+    }
+
+    /* Products Grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 2rem;
+    }
+
+    .product-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px var(--shadow-color);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 16px var(--shadow-color-lg);
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+        background: var(--bg-secondary);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.1);
+    }
+
+    .discount-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #dc3545;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .quick-add {
+        position: absolute;
+        bottom: 15px;
+        left: 15px;
+        right: 15px;
+        background: rgba(212, 175, 55, 0.95);
+        color: #1a1a1a;
+        padding: 0.75rem;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        transform: translateY(10px);
+    }
+
+    .product-card:hover .quick-add {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .product-info {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-category {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-name {
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .stars {
+        color: #ffc107;
+    }
+
+    .review-count {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .product-price {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: auto;
+    }
+
+    .current-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #d4af37;
+    }
+
+    .original-price {
+        text-decoration: line-through;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    /* Empty State */
+    .no-products {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 4px 6px var(--shadow-color);
+    }
+
+    .no-products i {
+        font-size: 3rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 3rem;
+    }
+
+    .pagination-btn {
+        padding: 0.75rem 1rem;
+        background: var(--card-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .pagination-btn:hover {
+        background: var(--button-hover-bg);
+        border-color: #d4af37;
+    }
+
+    .pagination-btn.active {
+        background: #d4af37;
+        color: #1a1a1a;
+        border-color: #d4af37;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .products-main {
+            grid-template-columns: 200px 1fr;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .products-main {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            position: static;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .products-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .sort-options,
+        .view-options {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .products-container {
+            padding: 1rem;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .product-image-wrapper {
+            height: 180px;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .products-toolbar {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="products-container">
+    <!-- Header -->
+    <div class="products-header">
+        <h1>Our Products</h1>
+        <p class="text-secondary">Discover our premium collection of luxury items</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="products-main">
+        <!-- Sidebar Filters -->
+        <aside class="sidebar">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i> Filters
+            </div>
+
+            <!-- Category Filter -->
+            <div class="filter-group">
+                <label><input type="checkbox"> Electronics</label>
+                <label><input type="checkbox"> Fashion</label>
+                <label><input type="checkbox"> Home & Garden</label>
+                <label><input type="checkbox"> Sports</label>
+            </div>
+
+            <!-- Price Filter -->
+            <div class="filter-group">
+                <div style="margin-bottom: 0.75rem; font-weight: 600; color: var(--text-primary);">Price Range</div>
+                <div class="price-filter">
+                    <input type="number" class="price-input" placeholder="Min" min="0">
+                    <span>-</span>
+                    <input type="number" class="price-input" placeholder="Max">
+                </div>
+            </div>
+
+            <!-- Rating Filter -->
+            <div class="filter-group">
+                <label><input type="checkbox"> ★★★★★ (5 Stars)</label>
+                <label><input type="checkbox"> ★★★★ (4+ Stars)</label>
+                <label><input type="checkbox"> ★★★ (3+ Stars)</label>
+            </div>
+
+            <!-- Availability Filter -->
+            <div class="filter-group">
+                <label><input type="checkbox" checked> In Stock</label>
+                <label><input type="checkbox"> Out of Stock</label>
+            </div>
+
+            <button class="clear-filters" onclick="clearFilters()">
+                <i class="fas fa-redo"></i> Clear Filters
+            </button>
+        </aside>
+
+        <!-- Products Section -->
+        <div class="products-section">
+            <!-- Toolbar -->
+            <div class="products-toolbar">
+                <div style="color: var(--text-secondary);">
+                    Showing <strong id="productCount">0</strong> products
+                </div>
+                <div class="sort-options">
+                    <label style="color: var(--text-primary); font-weight: 500; margin: 0;">Sort By:</label>
+                    <select class="sort-select" onchange="sortProducts(this.value)">
+                        <option value="newest">Newest</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Highest Rated</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+                <div class="view-options">
+                    <button class="view-btn active" title="Grid View" onclick="changeView('grid')">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button class="view-btn" title="List View" onclick="changeView('list')">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </div>
+
+            <!-- No Products Message -->
+            <div class="no-products" id="noProducts" style="display: none;">
+                <i class="fas fa-inbox"></i>
+                <h3>No products found</h3>
+                <p class="text-secondary">Try adjusting your filters or search terms</p>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-wrapper" id="paginationWrapper" style="display: none;">
+                <button class="pagination-btn">&laquo; Previous</button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <button class="pagination-btn">Next &raquo;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Card Template -->
+<template id="productCardTemplate">
+    <div class="product-card">
+        <div class="product-image-wrapper">
+            <img src="{% static 'images/placeholder.jpg' %}" alt="Product" class="product-image">
+            <span class="discount-badge" style="display: none;">-20%</span>
+            <button class="quick-add" onclick="addToCart(this)">
+                <i class="fas fa-shopping-cart"></i> Add to Cart
+            </button>
+        </div>
+        <div class="product-info">
+            <div class="product-category">Electronics</div>
+            <h3 class="product-name">Product Name</h3>
+            <div class="product-rating">
+                <span class="stars">★★★★★</span>
+                <span class="review-count">(125)</span>
+            </div>
+            <div class="product-price">
+                <span class="current-price">$99.99</span>
+                <span class="original-price">$129.99</span>
+            </div>
+        </div>
+    </div>
+</template>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadProducts();
+});
+
+function loadProducts() {
+    // This will be connected to your products API
+    const productsGrid = document.getElementById('productsGrid');
+    const noProducts = document.getElementById('noProducts');
+    
+    // Show empty state for now
+    productsGrid.innerHTML = '';
+    noProducts.style.display = 'block';
+}
+
+function sortProducts(sortBy) {
+    console.log('Sorting by:', sortBy);
+    // Call API with sort parameter
+    loadProducts();
+}
+
+function changeView(view) {
+    console.log('Changing view to:', view);
+    const btns = document.querySelectorAll('.view-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    event.target.closest('.view-btn').classList.add('active');
+    
+    const grid = document.getElementById('productsGrid');
+    if (view === 'list') {
+        grid.style.gridTemplateColumns = '1fr';
+    } else {
+        grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(220px, 1fr))';
+    }
+}
+
+function clearFilters() {
+    console.log('Clearing filters');
+    document.querySelectorAll('.filter-group input').forEach(input => {
+        input.checked = false;
+    });
+    document.querySelectorAll('.price-input').forEach(input => {
+        input.value = '';
+    });
+    loadProducts();
+}
+
+function addToCart(button) {
+    event.preventDefault();
+    console.log('Adding to cart');
+    appUtils.showNotification('Product added to cart!', 'success');
+}
+</script>
+{% endblock %}
